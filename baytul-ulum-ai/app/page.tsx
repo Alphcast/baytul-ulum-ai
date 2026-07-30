@@ -14,6 +14,7 @@ import SettingsModal from "@/components/settings-modal";
 import NotesView from "@/components/notes-view";
 import QuranMp3View from "@/components/quran-mp3-view";
 import IslamicLibraryView from "@/components/islamic-library-view";
+import RemindersModal from "@/components/reminders-modal";
 import { useChatStore } from "@/hooks/use-chat";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import {
@@ -23,7 +24,19 @@ import {
   useDeleteChatMutation,
   useUploadFileMutation,
 } from "@/hooks/use-firestore-query";
+import { useNotificationScheduler } from "@/hooks/use-reminders";
+import usePrayerTimes from "@/hooks/use-prayer-times";
 import { toast } from "sonner";
+
+function TimingsBridge({ onTimings }: { onTimings: (t: Record<string, string>) => void }) {
+  const { timings } = usePrayerTimes();
+  const prev = useRef(timings);
+  if (timings && timings !== prev.current) {
+    prev.current = timings;
+    onTimings(timings as unknown as Record<string, string>);
+  }
+  return null;
+}
 
 export default function Home() {
   const {
@@ -55,8 +68,12 @@ export default function Home() {
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [remindersOpen, setRemindersOpen] = useState(false);
+  const [prayerTimings, setPrayerTimings] = useState<Record<string, string> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const sendingRef = useRef(false);
+
+  useNotificationScheduler(prayerTimings);
 
   const chatHistory =
     chatsData?.map((c) => ({
@@ -331,6 +348,7 @@ export default function Home() {
         onAskScholar={openAskScholar}
         onQuranMp3={openQuranMp3}
         onLibrary={openLibrary}
+        onOpenReminders={() => setRemindersOpen(true)}
       />
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -392,9 +410,17 @@ export default function Home() {
         onSearch={handleSearch}
       />
 
+      <TimingsBridge onTimings={setPrayerTimings} />
+
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
+      />
+
+      <RemindersModal
+        open={remindersOpen}
+        onClose={() => setRemindersOpen(false)}
+        timings={prayerTimings}
       />
     </div>
   );
