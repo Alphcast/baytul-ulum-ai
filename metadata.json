@@ -1,0 +1,6 @@
+{
+  "name": "Baytul' Ulum AI — House of Knowledge",
+  "description": "Your personal Islamic learning companion. Ask about the Qur'an, Hadith, Fiqh, Seerah, Arabic language, and more — grounded in authentic scholarship.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
